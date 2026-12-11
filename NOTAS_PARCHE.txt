@@ -1,0 +1,27 @@
+PARCHE MINIMO PARA QUE "JUGAR" NO PETE EN ANDROID 7+
+===================================================
+1) AndroidManifest.xml, dentro de <application> anade:
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.provider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/filepaths" />
+    </provider>
+   (El archivo res/xml/filepaths.xml ya viene incluido en este zip.)
+
+2) EmulatorLauncher.kt, rama STANDALONE_INTENT, cambia:
+    setDataAndType(Uri.fromFile(File(path)), "*/*")
+   por:
+    val uri = androidx.core.content.FileProvider.getUriForFile(
+        context, context.packageName + ".provider", File(path))
+    setDataAndType(uri, "*/*")
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+3) Rama RETROARCH_CORE: el path "/data/data/.../cores/" no es accesible sin root en Android moderno.
+   Lo fiable es abrir RetroArch y dejar que el usuario seleccione el core una vez, o usar:
+    Intent ACTION_VIEW con package com.retroarch.aarch64 y la URI del ROM via FileProvider.
+   Si mantiene el ComponentName actual, prueba en tu movil porque el nombre de la Activity cambia segun version de RetroArch.
+
+Sin esto, al pulsar JUGAR veras "Emulador no encontrado" o crash por FileUriExposedException.

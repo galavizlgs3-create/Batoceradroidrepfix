@@ -1,0 +1,28 @@
+SIN RETROARCH - COMO QUEDO (estilo Batocera pero lanzador propio)
+================================================================
+Antes: ARCADE/SNES abrían la app RetroArch por intent (RETROARCH_CORE).
+Ahora: ARCADE/SNES usan INTERNAL_CORE:
+  - El nucleo .so se descarga DENTRO de tu app (filesDir/cores/) via CoreManager.
+  - Al pulsar JUGAR se abre TU PlayerActivity (.player.PlayerActivity), no RetroArch.
+  - Ya no necesitas tener RetroArch instalado. Solo internet la primera vez para bajar el core.
+
+Importante entender (como Batocera):
+  Batocera tampoco "emula" por si misma. Batocera = menu bonito + nucleos libretro + emuladores standalone.
+  Lo mismo aqui: tu APK es el menu + los .so internos. No has escrito un emulador desde cero
+  (eso son anos para PS1/PS2), pero ya eres independiente de la app RetroArch, que es lo que pediste.
+
+LO QUE FALTA PARA JUGAR DE VERDAD CON NUCLEO INTERNO:
+  1) PlayerActivity ahora solo verifica core+rom y muestra pantalla. Falta el puente JNI:
+     src/main/cpp/retro_bridge.cpp que llame a retro_init/retro_load_game/retro_run
+     y pinte en un SurfaceView + AudioTrack + entrada gamepad.
+     Es ~800-1200 lineas C++. Es lo unico dificil, el resto ya esta.
+  2) Mientras tanto PUEDES JUGAR YA con PS1/PSP/PS2 que siguen por intent standalone
+     (DuckStation, PPSSPP, NetherSX2) + tus ROMs en /BatoceraDroid/roms/.
+  3) Para ARCADE/SNES sin RetroArch tienes 2 caminos:
+     a) Rapido: sigue usando los .so de libretro pero cargados por tu app (camino elegido).
+        Descargan de: https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/
+     b) Lentisimo: escribir tu propio emulador SNES/Arcade desde cero en Kotlin. No recomendado.
+
+FLUJO EN LA APP AHORA:
+  - En cada sistema INTERNAL_CORE veras si el nucleo esta listo o hay que descargarlo.
+  - Boton NUCLEO descarga el .so, boton JUGAR abre tu player.

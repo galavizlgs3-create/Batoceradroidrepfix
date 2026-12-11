@@ -1,0 +1,37 @@
+COMO COMPILAR EN TERMUX (PASO A PASO, 5 MINUTOS TUYOS + 20 DE ESPERA)
+==============================================================
+1) Instala Termux SOLO desde F-Droid (el de Play Store esta muerto y falla).
+   F-Droid > busca "Termux" > instalar. Abrelo una vez.
+
+2) Pasa el proyecto al movil:
+   - Descomprime BatoceraDroid-sin-retroarch.zip en el PC,
+   - Copia la carpeta al movil (USB / Drive), o
+   - Sube la carpeta a GitHub y en Termux haz: pkg install git -y && git clone TU_URL
+
+3) En Termux, ve a la carpeta y compila (copia-pega, uno por uno):
+   cd ~/BatoceraDroid-master
+   bash COMPILAR_EN_TERMUX.sh
+
+   Te pedira permiso de almacenamiento: dale que Si.
+   No cierres Termux mientras compila. Conectate al WiFi y al cargador.
+
+4) Cuando diga LISTO, instala:
+   - Abre tu app Archivos > Download > BatoceraDroid-debug.apk > Instalar
+   - (o en Termux: termux-open /sdcard/Download/BatoceraDroid-debug.apk)
+   - Permite "instalar apps desconocidas" si lo pide.
+   - Al abrir la app: permite "Acceso a todos los archivos". Sin eso no ve ROMs.
+
+5) Mete juegos + nucleos:
+   /storage/emulated/0/BatoceraDroid/roms/snes/  <- tus .sfc/.smc/.zip
+   /storage/emulated/0/BatoceraDroid/roms/arcade/ <- tus .zip
+   En la app, en ARCADE/SNES pulsa descargar nucleo interno una vez.
+
+SI FALLA:
+- "OutOfMemory / matado": cierra apps, reintenta. Ya va a 1536m a proposito.
+- "sdk not found": revisa que exista ~/android-sdk y local.properties con sdk.dir=
+- "licencias": corre: yes | sdkmanager --licenses
+- "gradle viejo": no uses 'pkg install gradle', el script ya baja Gradle 8.7 bueno.
+- Si Termux se te hace bola: plan B en 2 min -> sube la carpeta a GitHub (push),
+  ve a Actions > Build APK > descarga el artifact app-debug. Mismo APK sin sufrir.
+
+REQUISITOS: ~3GB libres, Android 8+, aarch64, WiFi.
